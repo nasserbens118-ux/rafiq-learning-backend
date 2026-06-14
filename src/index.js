@@ -1332,4 +1332,13 @@ app.use((err, req, res, next) => {
 // Listen
 app.listen(PORT, () => {
     console.log(`🚀 [RAFIQ BACKEND] Listening at http://localhost:${PORT}`);
+
+    // Keep-alive: ping self every 14 min to prevent Render free-tier sleep
+    const SELF_URL = process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`;
+    setInterval(() => {
+        const mod = SELF_URL.startsWith('https') ? require('https') : require('http');
+        mod.get(`${SELF_URL}/health`, (r) => {
+            console.log(`💓 [KEEP-ALIVE] ping → ${r.statusCode}`);
+        }).on('error', () => {});
+    }, 14 * 60 * 1000);
 });
